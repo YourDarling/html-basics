@@ -252,6 +252,10 @@
     padding: 16px;
     outline: none;
     tab-size: 2;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+    overflow: auto;
   }
   .preview-pane iframe {
     flex: 1;
@@ -723,7 +727,7 @@
     <span class="sub">SYS // интерактивный протокол вёрстки</span>
   </div>
   <button class="theme-toggle" id="themeToggle" type="button">☾ ТЬМА</button>
-  <span class="reg">BUILD v7.1 · REC °</span>
+  <span class="reg">BUILD v7.2 · REC °</span>
 </header>
 <div class="hazard"></div>
 
@@ -2143,7 +2147,7 @@ function buildLessonMarkup(lesson, index) {
     <div class="sandbox">
       <div class="editor-pane">
         <div class="pane-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="file-tabs">${fileLabels}</span></div>
-        <textarea class="editor" id="editor" aria-label="Код выбранного файла" aria-describedby="editorHelp" spellcheck="false"></textarea>
+        <textarea class="editor" id="editor" wrap="off" aria-label="Код выбранного файла" aria-describedby="editorHelp" spellcheck="false"></textarea>
       </div>
       <div class="preview-pane">
         <div class="pane-bar">Результат</div>
@@ -2153,7 +2157,7 @@ function buildLessonMarkup(lesson, index) {
       <div class="sandbox-toolbar">
         <button class="btn btn-run" id="runBtn">Запустить</button>
         <button class="btn btn-ghost" id="resetBtn">Сбросить</button>
-        <span class="hint" id="editorHelp">Ctrl + Enter — запуск. Esc, затем Tab — выйти из редактора.</span>
+        <span class="hint" id="editorHelp">Ctrl + Enter — запуск. Esc, затем Tab — выйти из редактора. Длинные строки прокручиваются по горизонтали.</span>
         <p class="draft-status" id="draftStatus" role="status" aria-live="polite"></p>
       </div>
     </div>
