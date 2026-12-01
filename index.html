@@ -696,6 +696,11 @@
     nav.lessons.open .lt-arrow { transform: rotate(180deg); }
     nav.lessons.open .lessons-toggle { margin-bottom: 8px; }
   }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  .draft-status { flex-basis: 100%; margin: 0; font-size: .9rem; }
+  .card pre { max-width: 100%; overflow-x: auto; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -707,7 +712,7 @@
     <span class="sub">SYS // интерактивный протокол вёрстки</span>
   </div>
   <button class="theme-toggle" id="themeToggle" type="button">☾ ТЬМА</button>
-  <span class="reg">BUILD v6.1 · REC °</span>
+  <span class="reg">BUILD v7 · REC °</span>
 </header>
 <div class="hazard"></div>
 
@@ -786,7 +791,7 @@ const LESSONS = [
     html: `
       <div class="card">
         <h3>Каждая страница имеет обязательную структуру</h3>
-        <p>Эти теги присутствуют в любом HTML-документе — это его каркас:</p>
+        <p>В наших проектах явно записываем весь каркас документа. Браузер умеет восстанавливать некоторые пропущенные теги, но полная запись помогает видеть структуру:</p>
         <table class="tag-table">
           <tr><td><code class="inline">&lt;!DOCTYPE html&gt;</code></td><td>Первая строка документа. Сообщает браузеру, что это современный HTML.</td></tr>
           <tr><td><code class="inline">&lt;html&gt;</code></td><td>Корневой тег — внутри него находится вся страница.</td></tr>
@@ -797,11 +802,11 @@ const LESSONS = [
         </table>
         <div class="note">
           <span class="label">Head и Body</span>
-          <p><code class="inline">head</code> — «настройки» страницы (их не видно), <code class="inline">body</code> — её содержимое (его видно). Запусти пример: текст из <code class="inline">title</code> не появится на странице — он только во вкладке.</p>
+          <p><code class="inline">head</code> — «настройки» страницы (их не видно), <code class="inline">body</code> — её содержимое (его видно). Запусти пример: текст из <code class="inline">title</code> не появится на странице — в самостоятельном HTML-файле он задаёт название вкладки. Здесь страница открыта внутри окна результата, поэтому название вкладки самого учебника останется прежним.</p>
         </div>
         <div class="note">
           <span class="label">В уроках</span>
-          <p>Дальше в редакторе мы будем писать только нужный фрагмент (например, один абзац) — браузер корректно обработает и его. Но реальная страница всегда содержит полную структуру целиком.</p>
+          <p>Дальше в редакторе мы будем писать только нужный фрагмент (например, один абзац) — браузер корректно обработает и его. В собственных файлах записывай полный каркас, как в примере.</p>
         </div>
       </div>`,
     code: `<!DOCTYPE html>
@@ -994,7 +999,7 @@ const LESSONS = [
           <tr><td><code class="inline">&lt;main&gt;</code></td><td>Основное содержимое страницы (одно на странице).</td></tr>
           <tr><td><code class="inline">&lt;article&gt;</code></td><td>Самостоятельный блок: статья, новость, пост.</td></tr>
           <tr><td><code class="inline">&lt;section&gt;</code></td><td>Смысловой раздел внутри страницы.</td></tr>
-          <tr><td><code class="inline">&lt;aside&gt;</code></td><td>Второстепенное содержимое сбоку: реклама, ссылки по теме.</td></tr>
+          <tr><td><code class="inline">&lt;aside&gt;</code></td><td>Дополнение к основному содержимому: ссылки по теме, примечание. Его положение задаётся CSS.</td></tr>
           <tr><td><code class="inline">&lt;footer&gt;</code></td><td>Подвал — нижняя часть: контакты, копирайт.</td></tr>
         </table>
       </div>
@@ -1055,7 +1060,7 @@ nav a { margin-right: 12px; }`,
     html: `
       <div class="card">
         <h3>Браузеру всё равно, людям — нет</h3>
-        <p>Браузер прочитает код и в одну строку, и с любыми отступами — страница получится одинаковой. Но код читают люди: учитель, одноклассник, ты сам через месяц. Код читают намного чаще, чем пишут.</p>
+        <p>Отступы перед тегами помогают видеть вложенность. При форматировании сохраняй пробелы между словами: они влияют на текст. Внутри pre пробелы и переносы строк тоже являются содержимым. Но код читают люди: учитель, одноклассник, ты сам через месяц. Код читают намного чаще, чем пишут.</p>
         <p><b>Кодстайл</b> — это договорённость, как оформлять код: где ставить отступы, когда переносить строку, как называть классы. Если все пишут по одним правилам, в чужом коде легко разобраться.</p>
       </div>
       <div class="card">
@@ -1143,12 +1148,12 @@ nav a { margin-right: 12px; }`,
 &lt;/head&gt;</code></pre>
         <div class="note">
           <span class="label">Правило</span>
-          <p>Все стили пишут <b>только в отдельном файле</b> <code class="inline">style.css</code>. Не вставляй оформление прямо в HTML — ни в атрибут <code class="inline">style="…"</code> у тегов, ни в <code class="inline">&lt;head&gt;</code>. Это дурной тон: структура и оформление перемешиваются, и такой код трудно читать и менять.</p>
+          <p>В проектах нашего курса все стили пишем <b>в отдельном файле</b> <code class="inline">style.css</code>. Не вставляй оформление прямо в HTML — ни в атрибут <code class="inline">style="…"</code> у тегов, ни в <code class="inline">&lt;head&gt;</code>. Так удобнее читать структуру страницы и отдельно менять оформление.</p>
         </div>
       </div>
       <div class="card">
         <h3>Подключение скриптов — тег &lt;script&gt;</h3>
-        <p>Парный тег <code class="inline">&lt;script&gt;</code> подключает JavaScript. Его обычно ставят в самом низу, перед <code class="inline">&lt;/body&gt;</code> — чтобы скрипт запускался, когда страница уже загружена:</p>
+        <p>Парный тег <code class="inline">&lt;script&gt;</code> подключает JavaScript. Его обычно ставят в самом низу, перед <code class="inline">&lt;/body&gt;</code> — чтобы элементы выше строки подключения уже были созданы:</p>
         <pre class="code-block"><code>&lt;body&gt;
   ...содержимое...
   &lt;script src="script.js"&gt;&lt;/script&gt;
@@ -1305,7 +1310,7 @@ p {
           <tr><td><b>Точка с запятой</b></td><td>В конце каждого свойства, даже последнего: добавишь новое — ничего не сломается.</td></tr>
           <tr><td><b>Пустая строка</b></td><td>Между правилами — одна пустая строка.</td></tr>
           <tr><td><b>Несколько селекторов</b></td><td>Через запятую, каждый с новой строки.</td></tr>
-          <tr><td><b>Порядок</b></td><td>Правила идут в том же порядке, что и блоки на странице: шапка, основное, подвал. Так нужное правило легко найти.</td></tr>
+          <tr><td><b>Порядок</b></td><td>В нашем курсе группируем правила по блокам страницы: шапка, основное, подвал. При перестановке проверяй результат: порядок правил с одинаковой специфичностью может менять оформление.</td></tr>
           <tr><td><b>Комментарии</b></td><td><code class="inline">/* Шапка */</code> — подписи к разделам файла.</td></tr>
         </table>
       </div>
@@ -1319,7 +1324,7 @@ p {
         </table>
         <div class="note">
           <span class="label">Регистр важен</span>
-          <p>В именах классов большие и маленькие буквы — разные: <code class="inline">.Menu</code> и <code class="inline">.menu</code> — это два разных класса. Поэтому имена всегда пишут маленькими буквами.</p>
+          <p>В именах классов большие и маленькие буквы — разные: <code class="inline">.Menu</code> и <code class="inline">.menu</code> — это два разных класса. В нашем курсе договариваемся писать имена маленькими буквами.</p>
         </div>
         <p>Во вкладке <code class="inline">style.css</code> — неаккуратный файл. Расставь отступы и пустые строки, разложи правила в порядке страницы. А ещё одно правило не работает — найди, почему, и исправь.</p>
       </div>`,
@@ -1391,7 +1396,7 @@ color: #00a39c;
         <table class="tag-table">
           <tr><td><code class="inline">background-image: url("stars.svg")</code></td><td>Какую картинку взять: путь к файлу в кавычках внутри <code class="inline">url()</code>.</td></tr>
           <tr><td><code class="inline">background-repeat</code></td><td><code class="inline">repeat</code> — повторять плиткой (так по умолчанию), <code class="inline">no-repeat</code> — показать один раз.</td></tr>
-          <tr><td><code class="inline">background-size</code></td><td><code class="inline">cover</code> — растянуть на весь блок, <code class="inline">contain</code> — вписать целиком.</td></tr>
+          <tr><td><code class="inline">background-size</code></td><td><code class="inline">cover</code> — заполнить блок с сохранением пропорций; края картинки могут обрезаться, <code class="inline">contain</code> — вписать целиком.</td></tr>
           <tr><td><code class="inline">background-position</code></td><td>Где расположить: <code class="inline">center</code>, <code class="inline">top</code>, <code class="inline">bottom</code>.</td></tr>
         </table>
         <div class="note">
@@ -1473,7 +1478,7 @@ h1 {
         </table>
         <div class="note">
           <span class="label">Где писать</span>
-          <p>Шрифт удобно задать один раз для <code class="inline">body</code> — его унаследуют все элементы внутри страницы.</p>
+          <p>Шрифт удобно задать один раз для <code class="inline">body</code> — его унаследуют многие элементы внутри страницы. У кнопок и полей ввода могут быть собственные настройки браузера.</p>
         </div>
       </div>`,
     code: `<!DOCTYPE html>
@@ -1934,6 +1939,130 @@ body {
    ЛОГИКА ПРИЛОЖЕНИЯ
    ============================================================ */
 
+/* Методическая последовательность и задания v7. */
+const learning = {
+  intro: ['различать тег, содержимое и атрибут', 'Поменяй текст абзаца и выдели другое слово тегом strong.', 'Что входит в элемент p?', 'Открывающий тег, содержимое и закрывающий тег. Атрибуты записываются внутри открывающего тега.'],
+  skeleton: ['собрать каркас HTML-документа', 'Поменяй title и текст в body. Сравни, что изменилось в окне результата.', 'Почему title не виден в результате?', 'Он задаёт название документа, а содержимое страницы находится в body. Учебник показывает документ во вложенном окне.'],
+  text: ['выбрать заголовок и абзац по смыслу', 'Добавь раздел с h2 и абзацем. Уровень выбирай по структуре страницы.', 'Как обозначить подраздел внутри раздела h2?', 'Заголовком h3. Размер текста можно изменить через CSS, сохранив смысловую иерархию.'],
+  lists: ['выбрать подходящий вид списка', 'Добавь пункт в список вещей и шаг в инструкцию.', 'Что лучше подходит для шагов рецепта?', 'ol, потому что порядок шагов важен. Каждый шаг помещают в li.'],
+  links: ['связать ссылку с адресом или разделом страницы', 'Добавь ссылку на существующий якорь и проверь переход к нему.', 'Как связаны href="#part1" и id="part1"?', 'href указывает на элемент с таким id. Значение id должно быть уникальным в документе.'],
+  images: ['подключить картинку и описать её назначение', 'Измени alt на осмысленное описание, затем временно укажи отсутствующий файл и проверь результат.', 'Какой alt нужен у чисто декоративной картинки?', 'Пустой alt="". Для содержательной картинки опиши важную информацию, которую она передаёт.'],
+  semantic: ['выбрать смысловые блоки страницы', 'Добавь новость в article с собственным заголовком.', 'Нужно ли aside обязательно располагать справа?', 'Его назначение — дополнительное содержание. Место на странице задаётся CSS.'],
+  'codestyle-html': ['показать вложенность HTML отступами', 'Расставь отступы по 2 пробела, раздели слипшиеся теги и запиши FOOTER маленькими буквами. После форматирования внешний вид должен сохраниться.', 'Должна ли страница измениться после исправления отступов перед тегами?', 'В этом упражнении внешний вид сохраняется. Проверяй и код: дочерние элементы сдвинуты на 2 пробела, парные теги стоят на одной вертикали. Пробелы внутри текста сохраняй.'],
+  assets: ['подключить отдельные CSS- и JS-файлы', 'Поменяй цвет кнопки в style.css, затем удали link и запусти. Верни строку подключения. JS-код здесь дан для наблюдения, писать его самостоятельно пока не требуется.', 'Почему CSS-файл есть, а оформление пропало?', 'Браузер должен получить подключение через link с правильным href. Само наличие файла рядом не применяет его к странице.'],
+  'css-basics': ['связать HTML-класс с CSS-правилом', 'Добавь class="warning" обычному абзацу и сравни его с остальными.', 'Какой селектор выбрать для нескольких предупреждений?', '.warning. Один класс можно назначить нескольким элементам.'],
+  'codestyle-css': ['оформить знакомые CSS-правила и найти несовпадение класса', 'Шаг 1 — расставь пробелы, отступы и переносы строк, сохраняя селекторы и значения. Шаг 2 — сравни .MENU с class="menu" и исправь регистр. Изменение цвета меню ожидается только на втором шаге.', 'Как отличить исправление оформления кода от исправления селектора?', 'Переносы и отступы этого примера сохраняют результат. После исправления .MENU на .menu к меню применяется правило color.'],
+  'css-color': ['задать цвет и декоративный фон', 'Замени repeat на no-repeat, затем сравни cover и contain. Предскажи, будет ли видна вся картинка.', 'Что произойдёт при cover, если пропорции блока и картинки различаются?', 'Пропорции сохранятся, фон закроет блок, часть изображения может оказаться за его краями.'],
+  'css-text': ['настроить читаемый текст', 'Измени line-height с 1.6 на 1, сравни удобство чтения и выбери подходящее значение.', 'Зачем перечислять несколько шрифтов?', 'Браузер выбирает доступный шрифт из списка. Общий тип в конце задаёт запасной вариант.'],
+  'css-box': ['различать внутренний отступ, рамку и внешний отступ', 'У одной карточки увеличь padding, у другой margin. Затем добавь box-sizing: border-box и сравни ширину.', 'Какова внешняя ширина при width: 260px, padding: 16px, border: 2px и content-box?', '296px без margin: 260 + 16 + 16 + 2 + 2. При border-box рамка и padding включены в заданные 260px.'],
+  'css-display': ['изменять участие элемента в раскладке', 'Убери display: none у .secret. Затем сравни inline и inline-block у меню.', 'Почему width не изменяет обычную строчную ссылку?', 'Для обычного inline-элемента width не задаёт ширину. inline-block позволяет задавать размеры.'],
+  'css-flex': ['разместить непосредственных детей flex-контейнера', 'В пульте сравни row и column с одинаковыми выравниваниями. Затем повтори выбранную настройку в style.css.', 'Что меняется при переходе от row к column?', 'Меняется направление главной оси. justify-content действует вдоль неё, align-items — поперёк.'],
+  final: ['собрать и проверить собственную страницу', 'Выполни три этапа проекта ниже. Пользуйся подсказками по необходимости, а готовый вариант открой после собственной попытки.', 'Как убедиться, что ты умеешь собрать страницу самостоятельно?', 'Собери небольшой вариант по описанию, объясни выбор тегов и классов, проверь ссылки, клавиатуру и узкое окно. Затем сравни с критериями.']
+};
+
+for (const lesson of LESSONS) {
+  const [goal, task, question, answer] = learning[lesson.id];
+  Object.assign(lesson, { goal, task, question, answer });
+}
+LESSONS.find(l => l.id === 'codestyle-html').practiceTitle = 'Практика: приведи HTML в порядок';
+const cssStyle = LESSONS.find(l => l.id === 'codestyle-css');
+cssStyle.practiceTitle = 'Практика: приведи CSS в порядок';
+cssStyle.files['style.css'] = 'h1{color:#ff3b2f}\n\n.MENU a{color:#005a70}\n\n.news-card h2 {\ncolor: #006963;\n    }';
+cssStyle.html = cssStyle.html.replace('      <div class="card">', '<div class="card"><p>Здесь используем уже знакомое свойство color. Селектор .news-card h2 выбирает заголовки h2 внутри элемента с классом news-card.</p></div><div class="card">');
+LESSONS.find(l => l.id === 'codestyle-html').html += '<div class="card"><p>Два пробела, нижний регистр и двойные кавычки — договорённости нашего курса. Другие команды могут выбрать иной единый стиль. Соблюдай договорённости проекта.</p></div>';
+LESSONS.find(l => l.id === 'images').html += '<div class="card"><h3>Как написать alt</h3><p>Передай важный смысл картинки. Для изображения кота подойдёт «Рыжий кот с белой грудкой», если эти детали важны читателю. У чисто декоративного изображения укажи alt="".</p><p>Если в тексте уже есть то же описание, избегай ненужного повтора.</p></div>';
+LESSONS.find(l => l.id === 'semantic').html += '<div class="card"><h3>Универсальные контейнеры</h3><p>div объединяет элементы, когда подходящего смыслового тега нет. span выделяет часть текста внутри строки. Их часто связывают с CSS через class. Когда блок является разделом или самостоятельной статьёй, выбирай подходящий смысловой тег.</p></div>';
+LESSONS.find(l => l.id === 'css-box').html += '<div class="card"><h3>Из чего складывается ширина</h3><p>При обычном box-sizing: content-box ширина содержимого, padding и рамки складываются. Для карточки из примера получится 260 + 16 + 16 + 2 + 2 = 296px. Margin добавляет пространство снаружи.</p><pre class="code-block"><code>.card {\n  box-sizing: border-box;\n  width: 260px;\n}</code></pre><p>С border-box рамки и внутренние отступы уже входят в 260px. Содержимому остаётся меньше места. Высоту текстового блока удобно оставлять автоматической.</p></div>';
+LESSONS.find(l => l.id === 'css-basics').html += '<div class="card"><h3>Вложенный селектор</h3><pre class="code-block"><code>.news-card h2 {\n  color: #006963;\n}</code></pre><p>Пробел означает «внутри». Правило выбирает все h2 внутри .news-card, включая вложенные через другие элементы. Свойства текста часто наследуются от родителя, а margin и padding по наследству не передаются.</p><p>Правило про силу селекторов относится к обычным правилам нашего CSS-файла. Здесь мы не используем слои каскада и !important.</p></div>';
+
+const page = (title, body) => '<!DOCTYPE html>\n<html lang="ru">\n  <head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>' + title + '</title>\n    <link rel="stylesheet" href="style.css">\n  </head>\n  <body>\n' + body + '\n  </body>\n</html>';
+const filesLesson = {
+  id: 'project-files', title: 'Файлы и папки проекта', tagline: 'От учебника к своему редактору',
+  goal: 'создать файлы страницы и проверить путь к картинке',
+  html: '<div class="card"><h3>Создай проект на компьютере</h3><ol><li>Создай папку my-site и открой её в редакторе кода.</li><li>Создай файлы index.html и style.css. Проверь расширения: index.html.txt будет текстовым файлом.</li><li>Скопируй код из одноимённых вкладок учебника и сохрани каждый файл.</li><li>Открой index.html в браузере. После изменений сохрани файлы и обнови страницу.</li></ol><p>В учебнике картинки встроены. Для своего проекта сохрани картинку с компьютера в папку images. Имена в примере условные: используй имя своего файла.</p><pre class="code-block"><code>my-site/\n  index.html\n  style.css\n  images/\n    cat.svg</code></pre></div><div class="card"><h3>Откуда считать путь</h3><p>В HTML запись src="images/cat.svg" означает путь от HTML-файла. В CSS запись url("images/cat.svg") означает путь от CSS-файла.</p><p>Если перенести CSS в папку css, путь станет url("../images/cat.svg"). Две точки означают переход на одну папку вверх. Имена и регистр должны совпадать.</p><p>В этой песочнице файлы расположены рядом. Проверять вложенные папки будем в своём редакторе по схеме выше. Чтобы скопировать весь файл, поставь курсор в редактор и нажми Ctrl+A, Ctrl+C.</p></div>',
+  code: page('Мой проект', '    <h1>Моя страница</h1>\n    <p>Я создал файлы проекта.</p>'),
+  files: { 'style.css': '/* Здесь появится оформление после знакомства с CSS. */' },
+  task: 'Создай проект из двух файлов на компьютере, скопируй вкладки, сохрани и открой index.html в браузере.',
+  question: 'Откуда считается путь к фону в CSS?', answer: 'От расположения файла стилей. Если style.css лежит в css, для картинки из соседней images нужен переход ../images/имя-файла.'
+};
+const debugging = {
+  id: 'debugging', title: 'Как найти ошибку', tagline: 'Проверяем путь, класс и CSS-правило',
+  goal: 'найти причину неприменившегося оформления',
+  html: '<div class="card"><h3>Проверяй по одному</h3><ol><li>Сохранены ли изменения и обновлена ли страница?</li><li>Подключён ли CSS через link? Совпадает ли имя файла и путь?</li><li>Совпадают ли class в HTML и селектор в CSS, включая регистр?</li><li>Закрыты ли скобки и кавычки, стоят ли двоеточие и точка с запятой?</li><li>Есть ли ниже другое правило с тем же свойством? Проверь, какое правило применяется.</li></ol><p>После каждого исправления запускай пример. Так понятнее, какое изменение помогло.</p></div><div class="card"><h3>Посмотри глазами браузера</h3><p>В своём браузере нажми правой кнопкой на абзаце и выбери «Просмотреть код» или «Исследовать элемент». В панели Styles найди правило .notice. Зачёркнутое свойство обычно переопределено другим правилом. Если правила нет, проверь селектор и подключение файла.</p><p>В редакторе ниже намеренно ошибочный селектор. Сначала сравни имена, потом исправь одну букву. После этого позднее правило color всё ещё задаёт синий цвет. Удали второе правило .notice, чтобы применился первый цвет.</p></div>',
+  code: page('Поиск ошибки', '    <h1>Объявление</h1>\n    <p class="notice">Встречаемся у музея.</p>'),
+  files: { 'style.css': '.Notice {\n  color: #a32020;\n}\n\n.notice {\n  color: #005a70;\n}' },
+  practiceTitle: 'Практика: найди причину', task: 'Сделай объявление красным. Сначала исправь имя класса, затем выясни, почему цвет всё ещё синий.',
+  question: 'Почему после исправления .Notice цвет всё ещё синий?', answer: 'Ниже стоит правило .notice с той же специфичностью и другим color. Удали это правило или измени его осознанно.'
+};
+const accessibility = {
+  id: 'accessibility', title: 'Страница для разных людей', tagline: 'Клавиатура, ссылки и описания изображений',
+  goal: 'проверить страницу клавиатурой и выбрать понятный текст ссылки',
+  html: '<div class="card"><h3>Проверь без мыши</h3><p>Tab переводит фокус к следующей ссылке или кнопке, Shift+Tab — к предыдущей. Ссылку можно открыть Enter, кнопку — Enter или пробелом. Фокус должен быть заметен. В редакторе учебника для выхода нажми Esc, затем Tab.</p><p>Ссылка ведёт по адресу, button выполняет действие. Не превращай обычный div в кнопку только ради внешнего вида.</p></div><div class="card"><h3>Названия помогают ориентироваться</h3><p>Замени «Здесь» на «Расписание занятий»: по названию должно быть понятно назначение ссылки. Выбирай заголовки по вложенности разделов. Для содержательных картинок добавляй описание, для декоративных — пустой alt.</p><p>Проверь, читается ли текст на фоне и видны ли ссылки без различения цветов. Подчёркивание помогает распознать ссылку.</p></div>',
+  code: page('Расписание', '    <h1>Кружок рисования</h1>\n    <p><a href="#schedule">Здесь</a></p>\n    <h2 id="schedule">Расписание</h2>\n    <p>Вторник, 15:00.</p>'),
+  files: { 'style.css': 'body {\n  font-family: Arial, sans-serif;\n  color: #222222;\n  background-color: #ffffff;\n}\n\na {\n  color: #005a70;\n  text-decoration: underline;\n}\n\na:focus-visible {\n  outline: 3px solid #a32020;\n  outline-offset: 3px;\n}' },
+  task: 'Сделай название ссылки понятным. Перейди к ней клавишей Tab и проверь рамку фокуса. Правило :focus-visible задаёт оформление элемента при фокусе с клавиатуры.',
+  question: 'Как понять назначение ссылки по одному её названию?', answer: 'Название описывает цель перехода, например «Расписание занятий». Слова «Здесь» или «Нажми» без контекста не объясняют цель.'
+};
+const responsive = {
+  id: 'responsive', title: 'Страница на узком экране', tagline: 'Гибкая ширина и перенос элементов',
+  goal: 'сделать карточку и изображение подходящими для узкого окна',
+  html: '<div class="card"><h3>Ширина зависит от окна</h3><p>width: 100% занимает ширину родителя, max-width ограничивает её сверху. С box-sizing: border-box рамки и padding входят в ширину. Картинка с max-width: 100% сжимается до доступной ширины, height: auto сохраняет её пропорции.</p><p>Мета-тег viewport в head помогает мобильному браузеру использовать ширину устройства. Меню с display: flex и flex-wrap: wrap переносит элементы, когда места мало.</p></div><div class="card"><h3>Проверь своё решение</h3><p>Сужай окно браузера. Текст должен переноситься, изображение помещаться, ссылки оставаться доступными. В инструментах разработчика можно включить режим устройства и выбрать ширину около 375px. Длинное слово или слишком широкая картинка могут вызвать горизонтальную прокрутку.</p></div>',
+  code: page('Узкое окно', '    <main class="card">\n      <h1>Поход в горы</h1>\n      <img src="mountains.svg" alt="Зелёные горы и солнце">\n      <p>Берём воду, карту и удобную обувь.</p>\n      <nav class="menu">\n        <a href="https://example.com" target="_blank">Маршрут</a>\n        <a href="https://example.com" target="_blank">Что взять</a>\n      </nav>\n    </main>'),
+  files: { 'style.css': 'body {\n  margin: 0;\n  padding: 12px;\n  font-family: Arial, sans-serif;\n}\n\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  max-width: 640px;\n  padding: 16px;\n  border: 2px solid #333333;\n}\n\nimg {\n  max-width: 100%;\n  height: auto;\n}\n\n.menu {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}' },
+  assets: { 'mountains.svg': ASSETS['mountains.svg'] },
+  task: 'Сравни width: 100% и width: 640px у карточки в узком окне. Верни гибкую ширину и проверь картинку.',
+  question: 'Зачем у картинки одновременно max-width: 100% и height: auto?', answer: 'Ограничение ширины помогает поместить картинку в родителя. Автоматическая высота сохраняет пропорции.'
+};
+function addLessonAfter(id, lesson) {
+  LESSONS.splice(LESSONS.findIndex(item => item.id === id) + 1, 0, lesson);
+}
+addLessonAfter('skeleton', filesLesson);
+addLessonAfter('css-basics', debugging);
+addLessonAfter('css-text', accessibility);
+addLessonAfter('css-flex', responsive);
+// Практика с CSS теперь следует за объяснением её свойств.
+LESSONS.splice(LESSONS.indexOf(cssStyle), 1);
+addLessonAfter('css-box', cssStyle);
+
+const finalLesson = LESSONS.find(l => l.id === 'final');
+const escapeMarkup = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const referenceHtml = finalLesson.code.replace('alt="Фото"', 'alt="Улыбающийся персонаж"').replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">');
+const referenceCss = finalLesson.files['style.css'] + '\n\n* {\n  box-sizing: border-box;\n}\n\n.top,\n.menu {\n  flex-wrap: wrap;\n}\n\n.card {\n  max-width: 100%;\n}\n\nimg {\n  max-width: 100%;\n  height: auto;\n}\n\na:focus-visible {\n  outline: 3px solid #a32020;\n  outline-offset: 3px;\n}';
+finalLesson.tagline = 'Собственный проект по шагам';
+finalLesson.html = '<div class="card"><h3>Страница «Мой кружок»</h3><p>Выбери вымышленное название кружка и собери страницу по требованиям. Для учебного проекта используй вымышленные контакты.</p><ol><li><b>Структура.</b> Шапка с h1 и меню, main с двумя разделами h2, список и картинка с подходящим alt, подвал. Добавь работающие якоря.</li><li><b>Оформление.</b> Подключи style.css. Задай классы, читаемые цвета, рамки и отступы. Сравни ширину карточек с border-box.</li><li><b>Своё решение.</b> Расположи карточки через flex, добавь перенос, измени композицию и проверь узкое окно. Объясни, какие правила за это отвечают.</li></ol><p>Ожидаемый результат — читаемая страница с названием, меню, двумя карточками и подвалом. Тексты и цвета выбери сам.</p><details><summary>Подсказка к структуре</summary><p>Начни с header, main и footer. В main добавь section с id, а в nav — ссылки href="#имя". Картинки photo.svg и stars.svg доступны под редактором.</p></details><details><summary>Подсказка к оформлению</summary><p>Задай классы карточкам. Их родителю назначь display: flex, gap и flex-wrap: wrap. Картинкам — max-width: 100% и height: auto.</p></details></div><div class="card"><h3>Проверка проекта</h3><ul><li>Один главный заголовок, разделы имеют h2.</li><li>Якоря открывают нужные разделы.</li><li>Стили подключены из style.css, имена классов совпадают.</li><li>Отступы кода отражают вложенность.</li><li>Ссылки доступны клавиатурой, фокус виден.</li><li>На узком экране картинка и карточки помещаются.</li><li>Ты можешь объяснить отличие padding от margin и роль flex-контейнера.</li></ul></div><div class="card"><details><summary>Сравнить с одним из готовых вариантов</summary><p>Это пример страницы «Обо мне». Твоя работа может выглядеть иначе и выполнять те же требования.</p><h3>index.html</h3><pre class="code-block"><code>' + escapeMarkup(referenceHtml) + '</code></pre><h3>style.css</h3><pre class="code-block"><code>' + escapeMarkup(referenceCss) + '</code></pre></details></div>';
+finalLesson.code = page('Мой кружок', '    <!-- Этап 1. Добавь header, main с разделами и footer. -->');
+finalLesson.files = { 'style.css': '/* Этап 2. Оформи страницу. Этап 3. Добавь flex и проверь узкое окно. */' };
+finalLesson.practiceTitle = 'Практика: собери собственную страницу';
+
+/* Черновики привязаны к стабильному id урока, а не к его номеру. */
+const drafts = new Map();
+function readDraft(id, original) {
+  let saved = drafts.get(id);
+  if (!saved) {
+    try { saved = JSON.parse(localStorage.getItem('html-basics:draft:v1:' + id)); }
+    catch { saved = null; }
+  }
+  const files = { ...original };
+  if (saved && saved.files && typeof saved.files === 'object') {
+    for (const name of Object.keys(original)) {
+      if (typeof saved.files[name] === 'string') files[name] = saved.files[name];
+    }
+  }
+  const activeFile = saved && Object.hasOwn(files, saved.activeFile) ? saved.activeFile : 'index.html';
+  return { files, activeFile };
+}
+function saveDraft(id, files, activeFile) {
+  const draft = { files: { ...files }, activeFile };
+  drafts.set(id, draft);
+  try {
+    localStorage.setItem('html-basics:draft:v1:' + id, JSON.stringify(draft));
+    $('draftStatus').textContent = 'Черновик сохранён в этом браузере. Для переноса на другой компьютер скопируй файлы.';
+  } catch {
+    $('draftStatus').textContent = 'Хранилище браузера недоступно. Работа сохранится при смене уроков до закрытия страницы. Скопируй код перед выходом.';
+  }
+}
+
+
 /* Короткий помощник: элемент по id. */
 const $ = (id) => document.getElementById(id);
 
@@ -1991,15 +2120,17 @@ function buildLessonMarkup(lesson, index) {
       <h2>${lesson.title}</h2>
       <p class="tagline">Урок ${index + 1} из ${LESSONS.length} · ${lesson.tagline}</p>
     </div>
+    <div class="card"><p><b>После урока ты сможешь</b> ${lesson.goal}.</p></div>
     ${lesson.html}
     <div class="card">
-      <h3>Редактор кода</h3>
-      <p>Меняй код слева и нажимай «Запустить» — результат появится справа.</p>
+      <h3>${lesson.practiceTitle || "Измени пример"}</h3>
+      <p>${lesson.task}</p>
+      <p>Сначала предположи результат, затем измени код и нажми «Запустить». Объясни, что изменилось.</p>
     </div>
     <div class="sandbox">
       <div class="editor-pane">
         <div class="pane-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="file-tabs">${fileLabels}</span></div>
-        <textarea class="editor" id="editor" spellcheck="false"></textarea>
+        <textarea class="editor" id="editor" aria-label="Код выбранного файла" aria-describedby="editorHelp" spellcheck="false"></textarea>
       </div>
       <div class="preview-pane">
         <div class="pane-bar">Результат</div>
@@ -2009,9 +2140,11 @@ function buildLessonMarkup(lesson, index) {
       <div class="sandbox-toolbar">
         <button class="btn btn-run" id="runBtn">Запустить</button>
         <button class="btn btn-ghost" id="resetBtn">Сбросить</button>
-        <span class="hint">Ctrl + Enter — запуск</span>
+        <span class="hint" id="editorHelp">Ctrl + Enter — запуск. Esc, затем Tab — выйти из редактора.</span>
+        <p class="draft-status" id="draftStatus" role="status" aria-live="polite"></p>
       </div>
     </div>
+    <div class="card"><h3>Проверь себя</h3><p>${lesson.question}</p><details><summary>Показать объяснение</summary><p>${lesson.answer}</p></details></div>
     <div class="lesson-nav">
       <button class="btn btn-ghost" id="prevBtn" ${isFirst ? "disabled" : ""}>← Назад</button>
       <button class="btn btn-run" id="nextBtn" ${isLast ? "disabled" : ""}>Дальше →</button>
@@ -2025,16 +2158,21 @@ function buildLessonMarkup(lesson, index) {
 function setupSandbox(lesson) {
   const editor = $("editor");
   const original = lessonFiles(lesson);
-  let files = { ...original };     // правки ученика по каждому файлу
-  let activeFile = "index.html";
+  const restored = readDraft(lesson.id, original);
+  let files = restored.files;
+  let activeFile = restored.activeFile;
   editor.value = files[activeFile];
+  let releaseTab = false;
+  const save = () => saveDraft(lesson.id, files, activeFile);
 
   // Правки сохраняем сразу, чтобы они не терялись при переключении вкладок.
-  editor.addEventListener("input", () => { files[activeFile] = editor.value; });
+  editor.addEventListener("input", () => { files[activeFile] = editor.value; save(); });
 
   const showFile = (name) => {
     activeFile = name;
     editor.value = files[name];
+    editor.setAttribute("aria-label", "Код файла " + name);
+    save();
     document.querySelectorAll(".file-tab").forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.file === name);
     });
@@ -2046,8 +2184,10 @@ function setupSandbox(lesson) {
   const run = () => runCode(buildDocument(files, lesson.previewCss, lesson.assets));
   $("runBtn").addEventListener("click", run);
   $("resetBtn").addEventListener("click", () => {
-    files = { ...original };      // вернуть исходные примеры всех файлов урока
+    if (!window.confirm("Вернуть исходный пример? Правки всех файлов этого урока будут заменены.")) return;
+    files = { ...original };
     editor.value = files[activeFile];
+    save();
     run();
   });
 
@@ -2058,6 +2198,9 @@ function setupSandbox(lesson) {
       run();
       return;
     }
+    if (e.key === "Escape") { releaseTab = true; return; }
+    if (e.key === "Tab" && releaseTab) { releaseTab = false; return; }
+    releaseTab = false;
     const start = editor.selectionStart;
     const lineStart = editor.value.lastIndexOf("\n", start - 1) + 1;
 
@@ -2088,7 +2231,8 @@ function setupSandbox(lesson) {
     }
   });
 
-  run();   // сразу показываем результат примера
+  showFile(activeFile);
+  run();   // показываем восстановленную работу
 }
 
 /* Подключаем кнопки «Назад» / «Дальше» текущего урока. */
