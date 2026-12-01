@@ -120,5 +120,48 @@ test('all bundled images resolve and unknown names stay visible', () => {
   assert(broken.includes('src="missing.svg"'));
   assert(broken.includes('alt="Кот"'));
 });
+test('expanded editor preserves controls, text, selection and scroll', () => {
+  open('intro');
+  type('<p>Длинная строка для редактора</p>', 3, 10);
+  const editor = nodes.editor;
+  editor.selectionDirection = 'forward';
+  editor.scrollLeft = 120;
+  editor.scrollTop = 40;
+  const toolbar = node();
+  const pane = node();
+  const home = {
+    querySelector(selector) { return selector === '.preview-pane' ? nodes.preview : toolbar; },
+    insertBefore(child) { child.parentElement = this; },
+    append(child) { child.parentElement = this; }
+  };
+  pane.parentElement = home;
+  editor.closest = () => pane;
+  nodes.editorFullscreenBtn = node();
+  nodes.editorDialog = {
+    ...node(), open: false,
+    append(...children) { children.forEach(child => { child.parentElement = this; }); },
+    showModal() { this.open = true; },
+    close() { this.open = false; }
+  };
+  context.document.body = { classList: { add() {}, remove() {} } };
+  run('setupEditorFullscreen()');
+  nodes.editorFullscreenBtn.events.click();
+  assert.equal(nodes.editorDialog.open, true);
+  assert.equal(pane.parentElement, nodes.editorDialog);
+  assert.equal(nodes.editorFullscreenBtn.attrs['aria-expanded'], 'true');
+  nodes.runBtn.events.click();
+  assert(nodes.preview.src.includes(encodeURIComponent(editor.value)));
+  let cancelled = false;
+  nodes.editorDialog.events.cancel({preventDefault(){cancelled=true;}});
+  assert(cancelled);
+  assert.equal(nodes.editorDialog.open, false);
+  assert.equal(pane.parentElement, home);
+  assert.equal(toolbar.parentElement, home);
+  assert.equal(editor.value, '<p>Длинная строка для редактора</p>');
+  assert.equal(editor.selectionStart, 3);
+  assert.equal(editor.selectionEnd, 10);
+  assert.equal(editor.scrollLeft, 120);
+  assert.equal(editor.scrollTop, 40);
+});
 console.log(JSON.stringify(results,null,2));
 if(results.some(r=>r.result==='FAIL')) process.exitCode=1;

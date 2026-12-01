@@ -716,6 +716,38 @@
   .card pre { max-width: 100%; overflow-x: auto; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   textarea.editor:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .editor-expand {
+    margin-left: auto;
+    padding: 6px 10px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .editor-expand:hover { text-decoration: underline; }
+  .editor-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .editor-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+  .editor-dialog::backdrop { background: #111111; }
+  .editor-dialog .editor-pane { flex: 1; min-height: 0; }
+  .editor-dialog textarea.editor { min-height: 0; }
+  .editor-dialog .sandbox-toolbar { flex: none; }
+  .fullscreen-help { display: none; }
+  .editor-dialog .fullscreen-help { display: block; flex-basis: 100%; margin: 0; }
+  body.editor-expanded { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -727,7 +759,7 @@
     <span class="sub">SYS // интерактивный протокол вёрстки</span>
   </div>
   <button class="theme-toggle" id="themeToggle" type="button">☾ ТЬМА</button>
-  <span class="reg">BUILD v7.2 · REC °</span>
+  <span class="reg">BUILD v7.3 · REC °</span>
 </header>
 <div class="hazard"></div>
 
@@ -2146,7 +2178,7 @@ function buildLessonMarkup(lesson, index) {
     </div>
     <div class="sandbox">
       <div class="editor-pane">
-        <div class="pane-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="file-tabs">${fileLabels}</span></div>
+        <div class="pane-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="file-tabs">${fileLabels}</span><button type="button" class="editor-expand" id="editorFullscreenBtn" aria-haspopup="dialog" aria-controls="editorDialog" aria-expanded="false">На весь экран</button></div>
         <textarea class="editor" id="editor" wrap="off" aria-label="Код выбранного файла" aria-describedby="editorHelp" spellcheck="false"></textarea>
       </div>
       <div class="preview-pane">
@@ -2159,8 +2191,10 @@ function buildLessonMarkup(lesson, index) {
         <button class="btn btn-ghost" id="resetBtn">Сбросить</button>
         <span class="hint" id="editorHelp">Ctrl + Enter — запуск. Esc, затем Tab — выйти из редактора. Длинные строки прокручиваются по горизонтали.</span>
         <p class="draft-status" id="draftStatus" role="status" aria-live="polite"></p>
+        <p class="fullscreen-help">Esc — свернуть редактор. Результат запуска можно посмотреть после выхода из этого режима.</p>
       </div>
     </div>
+    <dialog class="editor-dialog" id="editorDialog" aria-label="Редактор кода на весь экран"></dialog>
     <div class="card"><h3>Проверь себя</h3><p>${lesson.question}</p><details><summary>Показать объяснение</summary><p>${lesson.answer}</p></details></div>
     <div class="lesson-nav">
       <button class="btn btn-ghost" id="prevBtn" ${isFirst ? "disabled" : ""}>← Назад</button>
@@ -2264,16 +2298,59 @@ function setupLessonNav(index) {
   $("nextBtn").addEventListener("click", () => goTo(index + 1));
 }
 
+/* Перемещаем существующие элементы, сохраняя текст, обработчики и вкладку.
+   Модальный dialog удерживает фокус внутри редактора и скрывает фон от ввода. */
+function setupEditorFullscreen() {
+  const dialog = $("editorDialog");
+  const button = $("editorFullscreenBtn");
+  const editor = $("editor");
+  const pane = editor.closest(".editor-pane");
+  const home = pane.parentElement;
+  const preview = home.querySelector(".preview-pane");
+  const toolbar = home.querySelector(".sandbox-toolbar");
+
+  const toggle = () => {
+    const selection = [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
+    const scroll = [editor.scrollLeft, editor.scrollTop];
+    if (dialog.open) {
+      home.insertBefore(pane, preview);
+      home.append(toolbar);
+      dialog.close();
+      document.body.classList.remove("editor-expanded");
+      button.textContent = "На весь экран";
+      button.setAttribute("aria-expanded", "false");
+    } else {
+      dialog.append(pane, toolbar);
+      dialog.showModal();
+      document.body.classList.add("editor-expanded");
+      button.textContent = "Свернуть";
+      button.setAttribute("aria-expanded", "true");
+    }
+    editor.focus({ preventScroll: true });
+    editor.setSelectionRange(...selection);
+    editor.scrollLeft = scroll[0];
+    editor.scrollTop = scroll[1];
+  };
+
+  button.addEventListener("click", toggle);
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    toggle();
+  });
+}
+
 /* Открыть урок по индексу — единственная точка смены урока.
    Здесь же держим индекс в границах списка. */
 function goTo(index) {
   if (index < 0 || index >= LESSONS.length) return;   // вне диапазона — игнорируем
+  if ($("editorDialog")?.open) $("editorFullscreenBtn").click();
   currentIndex = index;
 
   const lesson = LESSONS[index];
   $("content").innerHTML = buildLessonMarkup(lesson, index);
 
   setupSandbox(lesson);
+  setupEditorFullscreen();
   setupLessonNav(index);
   setActiveButton(index);
   if (lesson.onMount) lesson.onMount();   // интерактив внутри теории (демка flexbox)
