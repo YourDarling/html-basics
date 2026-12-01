@@ -711,6 +711,7 @@
   }
   .card pre { max-width: 100%; overflow-x: auto; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  textarea.editor:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 </style>
 </head>
 <body>
@@ -722,7 +723,7 @@
     <span class="sub">SYS // интерактивный протокол вёрстки</span>
   </div>
   <button class="theme-toggle" id="themeToggle" type="button">☾ ТЬМА</button>
-  <span class="reg">BUILD v7 · REC °</span>
+  <span class="reg">BUILD v7.1 · REC °</span>
 </header>
 <div class="hazard"></div>
 
@@ -785,6 +786,7 @@ const LESSONS = [
         </table>
         <p>Есть и <b>одиночные</b> теги, которым нечего закрывать — например, изображение <code class="inline">&lt;img&gt;</code> или перенос строки <code class="inline">&lt;br&gt;</code>.</p>
         <p>У тегов бывают <b>атрибуты</b> — дополнительные настройки внутри открывающего тега. Например, атрибут <code class="inline">href</code> у ссылки задаёт адрес, куда она ведёт.</p>
+        <p>Открывающий тег, содержимое и закрывающий тег вместе образуют <b>элемент</b>. В примере <code class="inline">strong</code> помечает важное слово. Подробнее о выделении текста будет в уроке «Текстовые теги».</p>
         <div class="note">
           <span class="label">Запомни</span>
           <p>Тег = контейнер для содержимого. Атрибут = настройка этого контейнера, записанная как <code class="inline">имя="значение"</code>.</p>
@@ -1452,6 +1454,7 @@ h1 {
   height: 160px;
   background-image: url("mountains.svg");
   background-size: cover;
+  background-repeat: no-repeat;
   background-position: center;
 }
 
@@ -1951,7 +1954,7 @@ body {
 
 /* Методическая последовательность и задания v7. */
 const learning = {
-  intro: ['различать тег, содержимое и атрибут', 'Поменяй текст абзаца и выдели другое слово тегом strong.', 'Что входит в элемент p?', 'Открывающий тег, содержимое и закрывающий тег. Атрибуты записываются внутри открывающего тега.'],
+  intro: ['различать тег, содержимое и атрибут', 'Поменяй текст первого абзаца и добавь ещё один абзац с помощью пары тегов p.', 'Что входит в элемент p?', 'Открывающий тег, содержимое и закрывающий тег. Атрибуты записываются внутри открывающего тега.'],
   skeleton: ['собрать каркас HTML-документа', 'Поменяй title и текст в body. Сравни, что изменилось в окне результата.', 'Почему title не виден в результате?', 'Он задаёт название документа, а содержимое страницы находится в body. Учебник показывает документ во вложенном окне.'],
   text: ['выбрать заголовок и абзац по смыслу', 'Добавь раздел с h2 и абзацем. Уровень выбирай по структуре страницы.', 'Как обозначить подраздел внутри раздела h2?', 'Заголовком h3. Размер текста можно изменить через CSS, сохранив смысловую иерархию.'],
   lists: ['выбрать подходящий вид списка', 'Добавь пункт в список вещей и шаг в инструкцию.', 'Что лучше подходит для шагов рецепта?', 'ol, потому что порядок шагов важен. Каждый шаг помещают в li.'],
@@ -1962,9 +1965,9 @@ const learning = {
   assets: ['подключить отдельные CSS- и JS-файлы', 'Поменяй цвет кнопки в style.css, затем удали link и запусти. Верни строку подключения. JS-код здесь дан для наблюдения, писать его самостоятельно пока не требуется.', 'Почему CSS-файл есть, а оформление пропало?', 'Браузер должен получить подключение через link с правильным href. Само наличие файла рядом не применяет его к странице.'],
   'css-basics': ['связать HTML-класс с CSS-правилом', 'Добавь class="warning" обычному абзацу и сравни его с остальными.', 'Какой селектор выбрать для нескольких предупреждений?', '.warning. Один класс можно назначить нескольким элементам.'],
   'codestyle-css': ['оформить знакомые CSS-правила и найти несовпадение класса', 'Шаг 1 — расставь пробелы, отступы и переносы строк, сохраняя селекторы и значения. Шаг 2 — сравни .MENU с class="menu" и исправь регистр. Изменение цвета меню ожидается только на втором шаге.', 'Как отличить исправление оформления кода от исправления селектора?', 'Переносы и отступы этого примера сохраняют результат. После исправления .MENU на .menu к меню применяется правило color.'],
-  'css-color': ['задать цвет и декоративный фон', 'Замени repeat на no-repeat, затем сравни cover и contain. Предскажи, будет ли видна вся картинка.', 'Что произойдёт при cover, если пропорции блока и картинки различаются?', 'Пропорции сохранятся, фон закроет блок, часть изображения может оказаться за его краями.'],
+  'css-color': ['задать цвет и декоративный фон', 'У .night замени repeat на no-repeat. У .day поставь background-repeat: no-repeat, затем сравни background-size: cover и contain. Предскажи, будет ли видна вся картинка.', 'Что произойдёт при cover, если пропорции блока и картинки различаются?', 'Пропорции сохранятся, фон закроет блок, часть изображения может оказаться за его краями.'],
   'css-text': ['настроить читаемый текст', 'Измени line-height с 1.6 на 1, сравни удобство чтения и выбери подходящее значение.', 'Зачем перечислять несколько шрифтов?', 'Браузер выбирает доступный шрифт из списка. Общий тип в конце задаёт запасной вариант.'],
-  'css-box': ['различать внутренний отступ, рамку и внешний отступ', 'У одной карточки увеличь padding, у другой margin. Затем добавь box-sizing: border-box и сравни ширину.', 'Какова внешняя ширина при width: 260px, padding: 16px, border: 2px и content-box?', '296px без margin: 260 + 16 + 16 + 2 + 2. При border-box рамка и padding включены в заданные 260px.'],
+  'css-box': ['различать внутренний отступ, рамку и внешний отступ', 'В правиле .card увеличь padding с 16px до 32px и запусти. Верни 16px, затем увеличь margin до 32px и сравни. Этот класс назначен обеим карточкам: изменятся обе. После этого добавь box-sizing: border-box в .card и сравни ширину.', 'Какова внешняя ширина при width: 260px, padding: 16px, border: 2px и content-box?', '296px без margin: 260 + 16 + 16 + 2 + 2. При border-box рамка и padding включены в заданные 260px.'],
   'css-display': ['изменять участие элемента в раскладке', 'Убери display: none у .secret. Затем сравни inline и inline-block у меню.', 'Почему width не изменяет обычную строчную ссылку?', 'Для обычного inline-элемента width не задаёт ширину. inline-block позволяет задавать размеры.'],
   'css-flex': ['разместить непосредственных детей flex-контейнера', 'В пульте сравни row и column с одинаковыми выравниваниями. Затем повтори выбранную настройку в style.css.', 'Что меняется при переходе от row к column?', 'Меняется направление главной оси. justify-content действует вдоль неё, align-items — поперёк.'],
   final: ['собрать и проверить собственную страницу', 'Выполни три этапа проекта ниже. Пользуйся подсказками по необходимости, а готовый вариант открой после собственной попытки.', 'Как убедиться, что ты умеешь собрать страницу самостоятельно?', 'Собери небольшой вариант по описанию, объясни выбор тегов и классов, проверь ссылки, клавиатуру и узкое окно. Затем сравни с критериями.']
@@ -1988,12 +1991,12 @@ LESSONS.find(l => l.id === 'css-basics').html += '<div class="card"><h3>Влож
 const page = (title, body) => '<!DOCTYPE html>\n<html lang="ru">\n  <head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>' + title + '</title>\n    <link rel="stylesheet" href="style.css">\n  </head>\n  <body>\n' + body + '\n  </body>\n</html>';
 const filesLesson = {
   id: 'project-files', title: 'Файлы и папки проекта', tagline: 'От учебника к своему редактору',
-  goal: 'создать файлы страницы и проверить путь к картинке',
-  html: '<div class="card"><h3>Создай проект на компьютере</h3><ol><li>Создай папку my-site и открой её в редакторе кода.</li><li>Создай файлы index.html и style.css. Проверь расширения: index.html.txt будет текстовым файлом.</li><li>Скопируй код из одноимённых вкладок учебника и сохрани каждый файл.</li><li>Открой index.html в браузере. После изменений сохрани файлы и обнови страницу.</li></ol><p>В учебнике картинки встроены. Для своего проекта сохрани картинку с компьютера в папку images. Имена в примере условные: используй имя своего файла.</p><pre class="code-block"><code>my-site/\n  index.html\n  style.css\n  images/\n    cat.svg</code></pre></div><div class="card"><h3>Откуда считать путь</h3><p>В HTML запись src="images/cat.svg" означает путь от HTML-файла. В CSS запись url("images/cat.svg") означает путь от CSS-файла.</p><p>Если перенести CSS в папку css, путь станет url("../images/cat.svg"). Две точки означают переход на одну папку вверх. Имена и регистр должны совпадать.</p><p>В этой песочнице файлы расположены рядом. Проверять вложенные папки будем в своём редакторе по схеме выше. Чтобы скопировать весь файл, поставь курсор в редактор и нажми Ctrl+A, Ctrl+C.</p></div>',
+  goal: 'создать два файла проекта и открыть свою страницу в браузере',
+  html: '<div class="card"><h3>Создай проект на компьютере</h3><ol><li>Создай папку my-site и открой её в редакторе кода.</li><li>Создай файлы index.html и style.css. Проверь расширения: index.html.txt будет текстовым файлом.</li><li>Скопируй код из одноимённых вкладок учебника и сохрани каждый файл.</li><li>Открой index.html в браузере. После изменений сохрани файлы и обнови страницу.</li></ol><p>В учебнике картинки встроены. Для своего проекта сохрани картинку с компьютера в папку images. Имена в примере условные: используй имя своего файла.</p><pre class="code-block"><code>my-site/\n  index.html\n  style.css\n  images/\n    cat.svg</code></pre></div><div class="card"><h3>Откуда считать путь</h3><p>В HTML запись src="images/cat.svg" означает путь от HTML-файла. В CSS запись url("images/cat.svg") означает путь от CSS-файла.</p><p>Если перенести style.css в папку css, обнови подключение в HTML: href="css/style.css". Внутри CSS путь к картинке станет url("../images/cat.svg"). Две точки означают переход на одну папку вверх. Имена и регистр должны совпадать.</p><p>Строка &lt;link rel="stylesheet" href="style.css"&gt; в head подключает файл оформления. Подробно разберём её в уроке «Стили и скрипты». Файлы в этой песочнице расположены рядом. Пример с вложенными папками — дополнительное задание в своём редакторе после урока «Изображения». Чтобы скопировать весь файл, поставь курсор в редактор и нажми Ctrl+A, Ctrl+C.</p></div>',
   code: page('Мой проект', '    <h1>Моя страница</h1>\n    <p>Я создал файлы проекта.</p>'),
   files: { 'style.css': '/* Здесь появится оформление после знакомства с CSS. */' },
   task: 'Создай проект из двух файлов на компьютере, скопируй вкладки, сохрани и открой index.html в браузере.',
-  question: 'Откуда считается путь к фону в CSS?', answer: 'От расположения файла стилей. Если style.css лежит в css, для картинки из соседней images нужен переход ../images/имя-файла.'
+  question: 'После изменения файла текст в браузере остался прежним. Что проверить сначала?', answer: 'Сохрани изменения в редакторе и обнови страницу в браузере. Убедись, что редактируешь тот index.html, который открыт в браузере.'
 };
 const debugging = {
   id: 'debugging', title: 'Как найти ошибку', tagline: 'Проверяем путь, класс и CSS-правило',
@@ -2212,12 +2215,18 @@ function setupSandbox(lesson) {
     if (e.key === "Tab" && releaseTab) { releaseTab = false; return; }
     releaseTab = false;
     const start = editor.selectionStart;
-    const lineStart = editor.value.lastIndexOf("\n", start - 1) + 1;
+    const lineStart = start === 0 ? 0 : editor.value.lastIndexOf("\n", start - 1) + 1;
+
+    if (e.key === "Tab" && editor.selectionEnd > start) {
+      e.preventDefault();
+      indentSelection(editor, e.shiftKey);
+      return;
+    }
 
     // Shift+Tab убирает до двух пробелов в начале текущей строки.
     if (e.key === "Tab" && e.shiftKey) {
       e.preventDefault();
-      const removable = editor.value.slice(lineStart, lineStart + 2).match(/^ {1,2}/);
+      const removable = editor.value.slice(lineStart, lineStart + 2).match(/^(?: {1,2}|\t)/);
       if (!removable) return;
       const n = removable[0].length;
       editor.setSelectionRange(lineStart, lineStart + n);
@@ -2236,7 +2245,7 @@ function setupSandbox(lesson) {
     // так проще держать «лесенку» вложенности.
     if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
-      const indent = editor.value.slice(lineStart).match(/^ */)[0];
+      const indent = editor.value.slice(lineStart, start).match(/^[ \t]*/)[0];
       insertText(editor, "\n" + indent);
     }
   });
@@ -2295,6 +2304,23 @@ function insertText(field, text) {
     field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
     field.dispatchEvent(new Event("input"));
   }
+}
+
+/* Обрабатываем целые строки, чтобы Tab не удалял выделенный код.
+   Если выделение заканчивается в начале следующей строки, её не меняем. */
+function indentSelection(field, outdent) {
+  const start = field.selectionStart;
+  const end = field.selectionEnd;
+  const blockStart = start === 0 ? 0 : field.value.lastIndexOf("\n", start - 1) + 1;
+  const nextNewline = field.value.indexOf("\n", end - 1);
+  const blockEnd = nextNewline === -1 ? field.value.length : nextNewline;
+  const block = field.value.slice(blockStart, blockEnd);
+  const adjusted = block.split("\n").map(line =>
+    outdent ? line.replace(/^(?: {1,2}|\t)/, "") : "  " + line
+  ).join("\n");
+  field.setSelectionRange(blockStart, blockEnd);
+  insertText(field, adjusted);
+  field.setSelectionRange(blockStart, blockStart + adjusted.length);
 }
 
 /* SVG-текст → data:-адрес. Кроме обычного кодирования экранируем
