@@ -699,6 +699,16 @@
   details { margin-top: 16px; }
   summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
   .draft-status { flex-basis: 100%; margin: 0; font-size: .9rem; }
+  .sandbox-toolbar { flex-wrap: wrap; }
+  .editor-pane, .preview-pane, main.content, .wrap { min-width: 0; }
+  .file-tabs { flex-wrap: wrap; min-width: 0; }
+  .pane-bar { flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .card { overflow-wrap: anywhere; }
+    .tag-table td:first-child { white-space: normal; }
+    .hint { margin-left: 0; flex-basis: 100%; }
+    .pm-row { flex-wrap: wrap; }
+  }
   .card pre { max-width: 100%; overflow-x: auto; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 </style>
