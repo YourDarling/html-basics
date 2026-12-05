@@ -743,6 +743,19 @@
   .editor-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
   .editor-dialog::backdrop { background: #111111; }
   .editor-dialog .editor-pane { flex: 1; min-height: 0; }
+  .editor-dialog .preview-pane { flex: 1; min-height: 0; }
+  .editor-dialog [hidden] { display: none !important; }
+  .fullscreen-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .fullscreen-views { display: flex; gap: 8px; }
+  .fullscreen-views button {
+    padding: 8px 14px;
+    background: var(--bg);
+    color: var(--text);
+    border: 2px solid var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .fullscreen-views button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
   .editor-dialog textarea.editor { min-height: 0; }
   .editor-dialog .sandbox-toolbar { flex: none; }
   .fullscreen-help { display: none; }
@@ -759,7 +772,7 @@
     <span class="sub">SYS // интерактивный протокол вёрстки</span>
   </div>
   <button class="theme-toggle" id="themeToggle" type="button">☾ ТЬМА</button>
-  <span class="reg">BUILD v7.3 · REC °</span>
+  <span class="reg">BUILD v7.4 · REC °</span>
 </header>
 <div class="hazard"></div>
 
@@ -2191,10 +2204,17 @@ function buildLessonMarkup(lesson, index) {
         <button class="btn btn-ghost" id="resetBtn">Сбросить</button>
         <span class="hint" id="editorHelp">Ctrl + Enter — запуск. Esc, затем Tab — выйти из редактора. Длинные строки прокручиваются по горизонтали.</span>
         <p class="draft-status" id="draftStatus" role="status" aria-live="polite"></p>
-        <p class="fullscreen-help">Esc — свернуть редактор. Результат запуска можно посмотреть после выхода из этого режима.</p>
+        <p class="fullscreen-help">Переключай «Код» и «Результат» сверху. «Запустить» обновляет результат. Esc — свернуть.</p>
       </div>
     </div>
-    <dialog class="editor-dialog" id="editorDialog" aria-label="Редактор кода на весь экран"></dialog>
+    <dialog class="editor-dialog" id="editorDialog" aria-label="Редактор кода на весь экран">
+      <div class="fullscreen-bar" id="fullscreenBar">
+        <div class="fullscreen-views" role="group" aria-label="Вид рабочей области">
+          <button type="button" id="fullscreenCodeBtn" aria-pressed="true">Код</button>
+          <button type="button" id="fullscreenResultBtn" aria-pressed="false">Результат</button>
+        </div>
+      </div>
+    </dialog>
     <div class="card"><h3>Проверь себя</h3><p>${lesson.question}</p><details><summary>Показать объяснение</summary><p>${lesson.answer}</p></details></div>
     <div class="lesson-nav">
       <button class="btn btn-ghost" id="prevBtn" ${isFirst ? "disabled" : ""}>← Назад</button>
@@ -2232,7 +2252,10 @@ function setupSandbox(lesson) {
     tab.addEventListener("click", () => showFile(tab.dataset.file));
   });
 
-  const run = () => runCode(buildDocument(files, lesson.previewCss, lesson.assets));
+  const run = () => {
+    runCode(buildDocument(files, lesson.previewCss, lesson.assets));
+    if ($("editorDialog")?.open) $("editorDialog").dispatchEvent(new Event("previewrun"));
+  };
   $("runBtn").addEventListener("click", run);
   $("resetBtn").addEventListener("click", () => {
     if (!window.confirm("Вернуть исходный пример? Правки всех файлов этого урока будут заменены.")) return;
@@ -2308,23 +2331,69 @@ function setupEditorFullscreen() {
   const home = pane.parentElement;
   const preview = home.querySelector(".preview-pane");
   const toolbar = home.querySelector(".sandbox-toolbar");
+  const bar = $("fullscreenBar");
+  const codeButton = $("fullscreenCodeBtn");
+  const resultButton = $("fullscreenResultBtn");
+  const paneBar = button.parentElement;
+  const editorSlot = document.createComment("editor position");
+  const previewSlot = document.createComment("preview position");
+  const toolbarSlot = document.createComment("toolbar position");
+  home.insertBefore(editorSlot, pane);
+  home.insertBefore(previewSlot, preview);
+  home.insertBefore(toolbarSlot, toolbar);
+  let editorSelection;
+  let editorScroll;
+
+  const showView = (result) => {
+    const wasResult = pane.hidden;
+    if (result && !pane.hidden) {
+      editorSelection = [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
+      editorScroll = [editor.scrollLeft, editor.scrollTop];
+    }
+    pane.hidden = result;
+    preview.hidden = !result;
+    codeButton.setAttribute("aria-pressed", String(!result));
+    resultButton.setAttribute("aria-pressed", String(result));
+    if (result) {
+      resultButton.focus();
+    } else {
+      editor.focus({ preventScroll: true });
+      if (wasResult && editorSelection) editor.setSelectionRange(...editorSelection);
+      if (wasResult && editorScroll) {
+        editor.scrollLeft = editorScroll[0];
+        editor.scrollTop = editorScroll[1];
+      }
+    }
+  };
+  codeButton.addEventListener("click", () => showView(false));
+  resultButton.addEventListener("click", () => showView(true));
+  dialog.addEventListener("previewrun", () => showView(true));
 
   const toggle = () => {
-    const selection = [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
-    const scroll = [editor.scrollLeft, editor.scrollTop];
+    const selection = pane.hidden && editorSelection ? editorSelection :
+      [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
+    const scroll = pane.hidden && editorScroll ? editorScroll : [editor.scrollLeft, editor.scrollTop];
     if (dialog.open) {
-      home.insertBefore(pane, preview);
-      home.append(toolbar);
+      pane.hidden = false;
+      preview.hidden = false;
+      home.insertBefore(pane, editorSlot);
+      home.insertBefore(preview, previewSlot);
+      home.insertBefore(toolbar, toolbarSlot);
+      paneBar.append(button);
       dialog.close();
       document.body.classList.remove("editor-expanded");
       button.textContent = "На весь экран";
       button.setAttribute("aria-expanded", "false");
     } else {
-      dialog.append(pane, toolbar);
+      editorSelection = selection;
+      editorScroll = scroll;
+      dialog.append(pane, preview, toolbar);
+      bar.append(button);
       dialog.showModal();
       document.body.classList.add("editor-expanded");
       button.textContent = "Свернуть";
       button.setAttribute("aria-expanded", "true");
+      showView(false);
     }
     editor.focus({ preventScroll: true });
     editor.setSelectionRange(...selection);

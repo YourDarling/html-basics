@@ -137,6 +137,11 @@ test('expanded editor preserves controls, text, selection and scroll', () => {
   pane.parentElement = home;
   editor.closest = () => pane;
   nodes.editorFullscreenBtn = node();
+  nodes.editorFullscreenBtn.parentElement = { append(child) { child.parentElement = this; } };
+  nodes.fullscreenBar = { append(child) { child.parentElement = this; } };
+  nodes.fullscreenCodeBtn = node();
+  nodes.fullscreenResultBtn = node();
+  context.document.createComment = () => node();
   nodes.editorDialog = {
     ...node(), open: false,
     append(...children) { children.forEach(child => { child.parentElement = this; }); },
@@ -151,12 +156,25 @@ test('expanded editor preserves controls, text, selection and scroll', () => {
   assert.equal(nodes.editorFullscreenBtn.attrs['aria-expanded'], 'true');
   nodes.runBtn.events.click();
   assert(nodes.preview.src.includes(encodeURIComponent(editor.value)));
+  assert.equal(pane.hidden, true);
+  assert.equal(nodes.preview.hidden, false);
+  assert.equal(nodes.fullscreenResultBtn.attrs['aria-pressed'], 'true');
+  const resultSource = nodes.preview.src;
+  nodes.fullscreenCodeBtn.events.click();
+  assert.equal(pane.hidden, false);
+  assert.equal(nodes.preview.hidden, true);
+  assert.equal(editor.selectionStart, 3);
+  assert.equal(editor.selectionEnd, 10);
+  nodes.fullscreenResultBtn.events.click();
+  assert.equal(nodes.preview.src, resultSource);
   let cancelled = false;
   nodes.editorDialog.events.cancel({preventDefault(){cancelled=true;}});
   assert(cancelled);
   assert.equal(nodes.editorDialog.open, false);
   assert.equal(pane.parentElement, home);
   assert.equal(toolbar.parentElement, home);
+  assert.equal(nodes.preview.parentElement, home);
+  assert.equal(nodes.preview.hidden, false);
   assert.equal(editor.value, '<p>Длинная строка для редактора</p>');
   assert.equal(editor.selectionStart, 3);
   assert.equal(editor.selectionEnd, 10);
